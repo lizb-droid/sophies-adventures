@@ -4,7 +4,7 @@
 
 ![Sophie running through the Garden](docs/gameplay.gif)
 
-**▶ [Play it here](https://lizb-droid.github.io/sophies-adventures/)** · made for laptops and desktops (keyboard)
+**▶ [Play it here](https://sophies-adventures.vercel.app/)** · made for laptops and desktops (keyboard)
 
 ---
 

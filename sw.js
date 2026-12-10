@@ -1,7 +1,7 @@
 // Sophie's Adventures offline helper: keeps the game on the device after the first visit.
 // Same-site files are served from the saved copy and refreshed in the background, so new versions
 // arrive on the next visit. Anything from another site (like the leaderboard) always goes to the network.
-const CACHE = 'sophie-v2';
+const CACHE = 'sophie-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/pixelify.woff2', 'fonts/nunito.woff2',
   'icons/icon-16.png', 'icons/icon-32.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
