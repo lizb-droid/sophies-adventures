@@ -775,13 +775,21 @@ function crash(){
 }
 const pbox=()=>({x:P.x-7,y:P.y-18,w:14,h:16});
 function sledUpdate(){
+  // fell into a crevasse: she drops down the crack (the camera holds still), loses a heart like any pit,
+  // then starts again a little way uphill of that crevasse so she has to jump it for real
+  if(P.fall){P.fall++;P.vy=Math.min(P.vy+.3,6);P.y+=P.vy;P.vx*=.9;P.x=Math.max(P.fc[0]+4,Math.min(P.fc[1]-4,P.x+P.vx));
+    if(P.fall===50){hearts--;hud();S.hurt();
+      if(hearts<=0){P.fall=0;state='over';show('Wipeout!','Sophie tumbled into a crevasse. Brush off and try again.',[['Try again',()=>start(LI)],['Back to map',()=>goMap()]]);return}
+      const c=P.fc;P.fall=0;P.x=c[0]-150;P.y=hill(P.x);P.vy=0;P.vx=2;P.on=true;P.buf=0;P.inv=80;
+      camX=Math.max(0,P.x-80);camY=P.y-VH*.62;puff(P.x,P.y-6,12,['#ffffff','#dfeefe'],2);banner('Oops! Jump the crevasses',1300,'#ffffff')}
+    stepParts();return}
   const dir=(keys.right?1:0)-(keys.left?1:0);
   P.max=P.nip>0?5.2:4.4;
   sledPhys(P,dir>0?(P.nip>0?5:3.8):dir<0?1.2:2.4);
   if(P.buf>0)P.buf--;
   if(P.buf>0&&P.on){P.on=false;P.vy=P.nip>0?-6.2:-5.4;P.buf=0;S.jump();puff(P.x-6,P.y,5,['#ffffff'],1)}
   if(P.landed>0){P.landed--;if(P.landed===7)puff(P.x,P.y,6,['#ffffff','#dfeefe'],1.2)}
-  {const c=CREVS.find(([a,b])=>P.x>a&&P.x<b);if(c&&P.y>hill(P.x)+10&&state==='play'){crash();if(state==='play'){P.x=c[1]+18;P.y=hill(P.x);P.vy=0;P.on=true;P.vx=Math.min(P.vx,2.6);P.inv=Math.max(P.inv,70);puff(P.x,P.y-6,12,['#ffffff','#dfeefe'],2);banner('Oops! Jump the crevasses',1300,'#ffffff')}}}
+  {const c=CREVS.find(([a,b])=>P.x>a&&P.x<b);if(c&&P.y>hill(P.x)+10&&state==='play'&&!P.fall){P.fall=1;P.fc=c;P.on=false;sfx([[700,.5,160]],'triangle',.06);puff(P.x,hill(P.x),10,['#ffffff','#dfeefe'],1.4)}}
   if(P.inv>0)P.inv--;
   if(P.nip>0){P.nip--;if(frame%2===0)puff(P.x-10,P.y-6,1,['#ff9fd0','#ffd34d','#5fe0b0','#8fb8ff'],.4)}
   else if(P.on&&frame%3===0&&P.vx>2.6)parts.push({x:P.x-12,y:P.y-1,vx:-.6,vy:-.4,life:14,c:'#ffffff'});
