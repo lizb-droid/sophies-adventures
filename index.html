@@ -148,6 +148,24 @@ a{color:inherit}
 .menu button:active{transform:none;box-shadow:none}
 .menu button:hover,.menu button:focus-visible{background:var(--accent)}
 .menu button:focus-visible{outline:3px solid var(--mint);outline-offset:-3px}
+
+/* short screens (a phone held sideways, with the browser's bars showing): tighter text and spacing so buttons always fit */
+@media (max-height:520px){
+  .overlay{padding:12px 24px;gap:8px}
+  .overlay h2{font-size:clamp(20px,5vw,32px)}
+  .overlay p{font-size:13px;line-height:1.4;max-width:62ch}
+  .btns{gap:8px}
+  .btns button{font-size:15px;padding:8px 16px;min-height:36px;box-shadow:3px 3px 0 #2b2440}
+  .screen.filmtitle .overlay{padding:42dvh 24px 8px}
+  .film .ctl{right:12px;bottom:12px;gap:8px}
+  .film .ctl button{font-size:12px;padding:6px 12px;min-height:32px}
+  .menu{top:52px;max-height:calc(100% - 60px);overflow:auto}
+  .menu button{padding:6px 20px;min-height:32px}
+  .menubtn{top:12px;right:12px}
+  .gtitle{top:12px}
+  .hud{padding-top:12px}
+  .screen .maplabel{bottom:8px;padding:4px 10px}
+}
 </style>
 </head>
 <body>
