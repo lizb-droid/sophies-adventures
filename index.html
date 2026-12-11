@@ -80,9 +80,10 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 @media (prefers-reduced-motion:reduce){.film .gate b{animation:none}}
 .film video{object-position:center}
 /* after the film: its last frame stays behind the welcome text, which drops its own dimming and headline (the film shows the title) */
-.screen.filmtitle .overlay{z-index:8;background:none;padding-top:20%}
+/* the film's title lands just above the middle of the window; the welcome text sits right under it, both centred */
+.screen.filmtitle .overlay{position:fixed;inset:0;z-index:8;background:none;justify-content:flex-start;padding:46vh 48px 48px;padding-top:46dvh}
 .screen.filmtitle #ovT{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.screen.filmtitle .film{cursor:default;background:#2b2440 url(intro-end.jpg?v=4) center/cover no-repeat}
+.screen.filmtitle .film{cursor:default;background:#2b2440 url(intro-end.jpg?v=5) center/cover no-repeat}
 .screen.filmtitle .film video{visibility:hidden}
 .croll{position:absolute;left:0;right:0;top:100%;padding:0 24px;animation:roll 32s linear forwards}
 @keyframes roll{to{transform:translateY(calc(-100% - 50cqh))}}
@@ -156,7 +157,7 @@ a{color:inherit}
         <p id="ovP"></p>
         <div class="btns" id="ovBtns"></div>
       </div>
-      <div class="film" id="film" hidden><video id="filmV" playsinline preload="none" poster="intro-start.jpg?v=4" aria-label="Intro: Sophie relaxing in a sunny kitchen, then the title Sophie's Adventures"></video><div class="gate" id="filmGate" hidden><b>Click anywhere to start</b><span>or press any key</span></div><div class="ctl" id="filmCtl" hidden><button id="filmSound" aria-pressed="true">♪ Sound: on</button><button id="filmSkip">Skip ▸</button></div></div>
+      <div class="film" id="film" hidden><video id="filmV" playsinline preload="none" poster="intro-start.jpg?v=5" aria-label="Intro: Sophie relaxing in a sunny kitchen, then the title Sophie's Adventures"></video><div class="gate" id="filmGate" hidden><b>Click anywhere to start</b><span>or press any key</span></div><div class="ctl" id="filmCtl" hidden><button id="filmSound" aria-pressed="true">♪ Sound: on</button><button id="filmSkip">Skip ▸</button></div></div>
       <div class="credits" id="credits" hidden>
         <div class="croll" id="croll">
           <h2>Sophie's Adventures</h2>
@@ -1301,7 +1302,7 @@ const HOWTO=CONTROLS+' · M sound\n\nBounce on anyone\'s head: chickens, Frenchi
 // the welcome text. If the video can't load at all (offline, slow connection), the normal title screen shows.
 let filmSeen=false;
 function playIntro(next){
-  new Image().src='intro-end.jpg?v=4';   // the film's dark last frame, shown behind the welcome text
+  new Image().src='intro-end.jpg?v=5';   // the film's dark last frame, shown behind the welcome text
   const box=$('film'),v=$('filmV'),snd=$('filmSound'),skip=$('filmSkip'),gate=$('filmGate');
   let done=false,started=false,stall=0;
   const label=()=>{snd.textContent=muted?'♪ Sound: off':'♪ Sound: on';snd.setAttribute('aria-pressed',String(!muted))};
@@ -1323,7 +1324,7 @@ function playIntro(next){
   snd.onclick=e=>{e.stopPropagation();audioOn();setMute(!muted);v.muted=muted;label()};
   skip.onclick=e=>{e.stopPropagation();finish()};
   $('ov').hidden=true;music(null);label();
-  v.onended=finish;v.onerror=fail;v.src='intro.mp4?v=4';
+  v.onended=finish;v.onerror=fail;v.src='intro.mp4?v=5';
   box.hidden=false;$('filmCtl').hidden=true;gate.hidden=true;
   addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
   tryPlay(false);
