@@ -43,7 +43,7 @@ Hidden along the way are **five heart charms**. Find them all for the true endin
 - **Five hidden heart charms** and a true ending with your score and play time.
 - **A shared leaderboard**, so everyone who plays competes on one board.
 - **Original music** for every world, written as code and played live.
-- **Installable** as a desktop app from Chrome or Edge, and playable **offline** after the first visit.
+- Playable **offline** after the first visit.
 - **No game engine and no art files.** Every sprite is drawn from tiny letter grids in code.
 
 ## How it was made
@@ -59,7 +59,7 @@ Sophie's Adventures was designed by Liz and built together with **Claude** in Cl
 
 - A single `index.html` with plain JavaScript and an HTML5 canvas at 240×144 pixels, scaled up crisply.
 - Leaderboard and anonymous play counts on [Supabase](https://supabase.com) (Postgres with row-level security: anyone can read scores and add one, nobody can edit or delete them).
-- A web app manifest and a small service worker (`sw.js`) for installing and offline play.
+- A small service worker (`sw.js`) for offline play.
 - Fonts built in: [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) and [Nunito](https://fonts.google.com/specimen/Nunito).
 
 ## Run it yourself

@@ -10,7 +10,6 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sophie's Adventures">
 <meta property="og:description" content="Help Sophie the Scottish Fold sneak past chickens, Frenchies and kids to find a quiet sunny spot. Find all 5 heart charms!">
@@ -164,6 +163,7 @@ a{color:inherit}
           <h3>Made by</h3><p>Liz</p>
           <h3>Starring</h3><img id="csophie" alt="Sophie sitting up"><p>Sophie</p><p class="small">the real golden Scottish Fold</p>
           <h3>Built with</h3><p>Claude</p><p class="small">code · pixel art · music</p>
+          <h3>Intro film</h3><p>Midjourney</p><p class="small">images</p><p>Kling</p><p class="small">animation</p>
           <h3>Fonts</h3><p class="small">Pixelify Sans · Nunito</p>
           <h3>Special thanks</h3><p>Sophie, for having such a fun personality</p><p>Paco and Maki, the two Frenchies</p><p>Isla and Emi</p><p>and a flock of very loud chickens</p>
           <h2 class="thanks">Thanks for playing!</h2>
@@ -180,7 +180,6 @@ a{color:inherit}
         <button data-m="board">Leaderboard</button>
         <button data-m="help">How to play</button>
         <button data-m="credits">Credits</button>
-        <button data-m="install" id="installbtn" hidden>Install app</button>
         <button id="mute" aria-pressed="true">Sound: on</button>
       </div>
     </div>
@@ -1567,7 +1566,6 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(b.dataset.m==='board')showBoard(-1,back);
   else if(b.dataset.m==='help')show('How to play',HOWTO,[['Back',back]]);
   else if(b.dataset.m==='credits')showCredits(()=>{if(prev==='map')mapLabel();resumeFrom(prev)});
-  else if(b.dataset.m==='install'&&installEv){installEv.prompt();installEv.userChoice.finally(()=>{installEv=null;$('installbtn').hidden=true});resumeFrom(prev)}
   else if(b.dataset.m==='new')show('Start over?','This clears your progress, heart charms and time. Leaderboard scores stay.',[['Yes, start over',()=>{newGame();goMap()}],['Cancel',back]])});
 document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#menubtn'))resumeFrom(closeMenu())});
 // credits: open over whatever is on screen (a level pauses), any key or the Back button returns
@@ -1577,10 +1575,6 @@ function showCredits(back){const c=$('credits'),r=$('croll');$('csophie').src=si
 function closeCredits(){if($('credits').hidden)return;$('credits').hidden=true;const b=creditsBack;creditsBack=null;if(b)b()}
 $('cback').addEventListener('click',e=>{e.stopPropagation();audioOn();closeCredits()});
 addEventListener('keydown',e=>{if(!$('credits').hidden&&(e.code==='Escape'||e.code==='Space'||e.code==='Enter')){e.preventDefault();e.stopImmediatePropagation();closeCredits()}},true);
-// installing: the browser offers it once the game qualifies; we keep that offer for the Menu's Install app item
-let installEv=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('installbtn').hidden=false});
-addEventListener('appinstalled',()=>{installEv=null;$('installbtn').hidden=true});
 // offline play: only on the game's own website (not inside other pages)
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // leaving the tab or window: a level pauses (the menu opens, so you carry on when ready) and all sound goes quiet
