@@ -58,6 +58,11 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 /* the credits: a slow scroll, like the end of a film, over the dimmed game */
 .credits{position:absolute;inset:0;z-index:6;background:#2b2440e6;overflow:hidden;color:#fff;text-align:center}
 .credits[hidden]{display:none}
+/* the intro film: plays once after Start, over the whole game screen; any key, click or Skip goes to the map */
+.film{position:absolute;inset:0;z-index:7;background:#2b2440;cursor:pointer}
+.film[hidden]{display:none}
+.film video{display:block;width:100%;height:100%;object-fit:cover}
+.film .skip{position:absolute;right:12px;bottom:12px;font-size:clamp(12px,1.6vw,18px);padding:8px 14px;min-height:36px}
 .croll{position:absolute;left:0;right:0;top:100%;padding:0 24px;animation:roll 32s linear forwards}
 @keyframes roll{to{transform:translateY(calc(-100% - 50cqh))}}
 .credits{container-type:size}
@@ -129,6 +134,7 @@ a{color:inherit}
         <p id="ovP"></p>
         <div class="btns" id="ovBtns"></div>
       </div>
+      <div class="film" id="film" hidden><video id="filmV" playsinline preload="none" aria-label="Intro: Sophie relaxing in a sunny kitchen, then the title Sophie's Adventures"></video><button class="skip" id="filmSkip">Skip ▸</button></div>
       <div class="credits" id="credits" hidden>
         <div class="croll" id="croll">
           <h2>Sophie's Adventures</h2>
@@ -1266,9 +1272,26 @@ let bannerT=0;
 function banner(text,ms,col,sub){const el=$('banner');el.textContent=text;el.classList.toggle('intro',!!sub);if(sub){const m=document.createElement('span');m.className='mission';m.textContent=sub;el.append(m)}el.style.color=col||'#fff';el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(bannerT);bannerT=setTimeout(()=>el.hidden=true,ms)}
 const CONTROLS='← → run · Space or ↑ jump · Esc menu';
 const HOWTO=CONTROLS+' · M sound\n\nBounce on anyone\'s head: chickens, Frenchies, even the kids (they giggle).\nCatnip gives Sophie the zoomies: speed, big jumps, nothing can hurt her.\nSledding: hold → to zoom, ← to brake, jump the crevasses.\nFind all 5 heart charms for the true ending.';
+// the intro film: once per visit, after Start. Any key, click or Skip goes straight on; if the video
+// can't load (offline, slow connection) the game just carries on without it
+let filmSeen=false;
+function playIntro(next){
+  if(filmSeen){next();return}filmSeen=true;
+  const box=$('film'),v=$('filmV');let done=false,stall=0;
+  const end=()=>{if(done)return;done=true;clearTimeout(stall);v.pause();box.hidden=true;
+    removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',vis);next()};
+  const key=e=>{if(e.code==='KeyM'){setTimeout(()=>{v.muted=muted});return}e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)end()};
+  const vis=()=>{if(document.hidden)v.pause();else if(!done)v.play().catch(()=>{})};
+  $('ov').hidden=true;music(null);
+  v.muted=muted;v.onended=end;v.onerror=end;box.onclick=end;
+  if(!v.src)v.src='intro.mp4';
+  box.hidden=false;addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
+  const p=v.play();if(p&&p.catch)p.catch(()=>end());
+  stall=setTimeout(()=>{if(!done&&v.currentTime===0)end()},5000);
+}
 function title(){music('map');setView(240,144);state='title';$('screen').classList.add('ontitle');
   show("Sophie's Adventures","Sophie wants to be left alone in the sun, but her house is never quiet. Help her escape the chickens, the Frenchies and the kids!\n\n"+CONTROLS,
-    [[hasProgress()?'Continue':'Start',()=>{track('play');goMap()}]]);}
+    [[hasProgress()?'Continue':'Start',()=>{track('play');playIntro(goMap)}]]);}
 // progress lives in this browser; New game wipes it so every world is locked again
 const SAVE_KEYS=['sophie-node','sophie-cleared','sophie-secret','sophie-unlocked','sophie-charms','sophie-time','sophie-fish'];
 // total time spent playing since New game (counted in frames, 60 a second) and the best fish count in each world
