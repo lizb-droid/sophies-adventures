@@ -99,7 +99,7 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 @media (prefers-reduced-motion:reduce){.croll{animation:none;top:0;position:relative;padding-top:24px}.credits{overflow:auto}}
 /* made for computers: on phones and tablets (touch only, no mouse) the game makes way for a friendly note */
 /* phones and tablets: play sideways with on-screen controls; upright, ask to turn the phone */
-@media (hover:none) and (pointer:coarse){body{touch-action:manipulation;-webkit-user-select:none;user-select:none}.case{width:min(calc(100vw - 16px),calc((100vh - 16px)*5/3));width:min(calc(100vw - 16px),calc((100dvh - 16px)*5/3))}}
+@media (hover:none) and (pointer:coarse){body{touch-action:manipulation;-webkit-user-select:none;user-select:none}.maplabel{max-width:calc(100% - 240px);bottom:12px}.tbtn{background:#ffffffaa}.tbtn.tjump{background:#ff7aa8cc}.case{width:min(calc(100vw - 16px),calc((100vh - 16px)*5/3));width:min(calc(100vw - 16px),calc((100dvh - 16px)*5/3))}}
 @media (hover:none) and (pointer:coarse) and (orientation:portrait){main{display:none}.device{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:32px;text-align:center;color:#fff}}
 /* on-screen controls: arrows bottom-left, a big Jump bottom-right; only while playing or on the map */
 .touch{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px 16px;pointer-events:none;z-index:20}
