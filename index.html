@@ -33,10 +33,14 @@
 html,body{height:100%}
 body{margin:0;background:#2b2440;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow:hidden}
 main{height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center}
+/* a soft, blurred copy of the game fills the window around the screen, so it never sits on empty bars */
+#amb{position:fixed;inset:-10%;width:120%;height:120%;filter:blur(40px) brightness(.8) saturate(1.1);image-rendering:auto;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+.case{box-shadow:0 0 0 4px #2b2440,8px 8px 0 4px #2b2440}
 .case{position:relative;width:min(100vw,calc(100vh*5/3));width:min(100vw,calc(100dvh*5/3))}
 .screen{position:relative;aspect-ratio:5/3;background:#a9def2;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px clamp(64px,11vw,96px) 8px 8px;font:700 clamp(12px,1.7vw,22px)/1 "Pixelify Sans",monospace;color:#2b2440;pointer-events:none}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:24px clamp(112px,14vw,136px) 8px 24px;font:700 clamp(12px,1.7vw,22px)/1 "Pixelify Sans",monospace;color:#2b2440;pointer-events:none}
 .hudL{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .stats{gap:10px}.lives,.charms{display:flex;gap:3px;align-items:center}.fishc{display:flex;gap:4px;align-items:center}
 .lives svg,.charms svg,.fishc svg{height:clamp(12px,1.9vw,26px);width:auto}
@@ -44,7 +48,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .hud .nip{display:none}.hud .nip.on{display:flex}
 .bar{width:clamp(48px,10vw,96px);height:8px;background:#2b244033;border:2px solid #2b2440}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9fd0,#ffd34d,#5fe0b0,#8fb8ff)}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#2b244088;color:#fff;text-align:center;padding:16px}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#2b244088;color:#fff;text-align:center;padding:32px 48px}
 .overlay[hidden]{display:none}
 /* one celebration style: win titles and pop-up banners share the same size and outline */
 .overlay h2,.banner{font:700 clamp(24px,5vw,44px)/1.1 "Pixelify Sans",monospace;text-shadow:1px 0 0 #2b2440,-1px 0 0 #2b2440,0 1px 0 #2b2440,0 -1px 0 #2b2440,3px 3px 0 #2b2440}
@@ -59,10 +63,17 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 .credits{position:absolute;inset:0;z-index:6;background:#2b2440e6;overflow:hidden;color:#fff;text-align:center}
 .credits[hidden]{display:none}
 /* the intro film: plays once after Start, over the whole game screen; any key, click or Skip goes to the map */
-.film{position:absolute;inset:0;z-index:7;background:#2b2440;cursor:pointer}
+.film{position:fixed;inset:0;z-index:7;background:#2b2440;cursor:pointer}
 .film[hidden]{display:none}
 .film video{display:block;width:100%;height:100%;object-fit:cover}
-.film .skip{position:absolute;right:12px;bottom:12px;font-size:clamp(12px,1.6vw,18px);padding:8px 14px;min-height:36px}
+.film .skip,.film .snd{position:absolute;right:32px;bottom:32px;font-size:clamp(12px,1.6vw,18px);padding:8px 16px;min-height:36px}
+.film .snd{right:auto;left:32px}
+.film button[hidden]{display:none}
+/* after the film: its last frame stays behind the welcome text, which drops its own dimming and headline (the film shows the title) */
+.screen.filmtitle .overlay{z-index:8;background:none;padding-top:20%}
+.screen.filmtitle #ovT{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.screen.filmtitle .film{cursor:default;background:#2b2440 url(intro-end.jpg?v=3) center/cover no-repeat}
+.screen.filmtitle .film video{visibility:hidden}
 .croll{position:absolute;left:0;right:0;top:100%;padding:0 24px;animation:roll 32s linear forwards}
 @keyframes roll{to{transform:translateY(calc(-100% - 50cqh))}}
 .credits{container-type:size}
@@ -72,7 +83,7 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 .croll .small{font-size:clamp(13px,1.5vw,17px);color:#d9cdf0}
 .croll img{width:clamp(48px,7vw,80px);image-rendering:pixelated;display:block;margin:4px auto 6px}
 .croll .thanks{margin-top:clamp(36px,8vh,72px)}
-.cback{position:absolute;right:12px;bottom:12px;font-size:clamp(12px,1.6vw,18px);padding:8px 14px;min-height:36px}
+.cback{position:absolute;right:24px;bottom:24px;font-size:clamp(12px,1.6vw,18px);padding:8px 14px;min-height:36px}
 @media (prefers-reduced-motion:reduce){.croll{animation:none;top:0;position:relative;padding-top:24px}.credits{overflow:auto}}
 /* made for computers: on phones and tablets (touch only, no mouse) the game makes way for a friendly note */
 @media (hover:none) and (pointer:coarse){main{display:none}.device{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:32px;text-align:center;color:#fff}}
@@ -92,9 +103,9 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 .tip{position:absolute;left:50%;top:17%;transform:translateX(-50%);background:#fffffff0;color:#2b2440;border:2px solid #2b2440;padding:6px 12px;font:700 clamp(13px,1.6vw,18px)/1.35 Nunito,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .tip[hidden]{display:none}
 
-.maplabel{display:none;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#fffffff0;color:#2b2440;border:2px solid #2b2440;padding:6px 12px;font:700 clamp(13px,1.6vw,18px)/1.35 Nunito,system-ui,sans-serif;text-align:center;pointer-events:none}
+.maplabel{display:none;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 64px);background:#fffffff0;color:#2b2440;border:2px solid #2b2440;padding:6px 12px;font:700 clamp(13px,1.6vw,18px)/1.35 Nunito,system-ui,sans-serif;text-align:center;pointer-events:none}
 .screen.onmap .maplabel{display:block}
-.gtitle{display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);font:700 clamp(16px,2.6vw,30px)/1 "Pixelify Sans",monospace;color:#fff;text-shadow:1px 0 0 #2b2440,-1px 0 0 #2b2440,0 1px 0 #2b2440,0 -1px 0 #2b2440,3px 3px 0 #2b2440;pointer-events:none;white-space:nowrap}
+.gtitle{display:none;position:absolute;top:24px;left:50%;transform:translateX(-50%);font:700 clamp(16px,2.6vw,30px)/1 "Pixelify Sans",monospace;color:#fff;text-shadow:1px 0 0 #2b2440,-1px 0 0 #2b2440,0 1px 0 #2b2440,0 -1px 0 #2b2440,3px 3px 0 #2b2440;pointer-events:none;white-space:nowrap}
 .screen.onmap .gtitle{display:block}.screen.ontitle .hud,.screen.ontitle .maplabel{display:none}
 .overlay p{font-size:clamp(14px,1.6vw,20px)}.onmap .hud{display:none}.screen.onmap canvas{cursor:pointer}
 .banner{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 48px);text-align:center;text-wrap:balance;pointer-events:none;animation:pop .3s ease-out}
@@ -105,14 +116,15 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 .banner .mission{display:block;margin:12px auto 0;max-width:30em;font:700 clamp(14px,1.6vw,20px)/1.4 Nunito,system-ui,sans-serif;color:#fff;text-shadow:2px 2px 0 #2b2440}@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.banner{animation:none}}
 a{color:inherit}
-.menubtn{position:absolute;top:8px;right:8px;font-size:clamp(12px,1.6vw,20px);padding:6px 10px;min-height:32px;box-shadow:2px 2px 0 #2b2440;background:#fffffff0}
-.menu{position:absolute;top:clamp(44px,7vw,52px);right:8px;display:flex;flex-direction:column;gap:6px;background:#fffffff2;border:3px solid #2b2440;box-shadow:4px 4px 0 #2b2440;padding:8px;z-index:5}
+.menubtn{position:absolute;top:24px;right:24px;font-size:clamp(12px,1.6vw,20px);padding:6px 10px;min-height:32px;box-shadow:2px 2px 0 #2b2440;background:#fffffff0}
+.menu{position:absolute;top:72px;right:24px;display:flex;flex-direction:column;gap:6px;background:#fffffff2;border:3px solid #2b2440;box-shadow:4px 4px 0 #2b2440;padding:8px;z-index:5}
 .menu[hidden],.overlay:not([hidden])~.menubtn,.overlay:not([hidden])~.menu,.screen.onmap .menu [data-m=map]{display:none}
 .menu button{font-size:clamp(13px,2vw,16px);padding:8px 14px;min-height:40px;box-shadow:2px 2px 0 #2b2440;background:#fff;text-align:left}
 .menu button:hover,.menu button:focus-visible{background:var(--accent)}
 </style>
 </head>
 <body>
+<canvas id="amb" width="80" height="48" aria-hidden="true"></canvas>
 <div class="device"><div><img src="icons/icon-192.png" alt=""><h1>Sophie's Adventures</h1><p>Sophie's Adventures is made for computers. Open this link on a laptop or desktop to play with your keyboard.</p></div></div>
 <main>
   <p id="sub" hidden></p>
@@ -134,7 +146,7 @@ a{color:inherit}
         <p id="ovP"></p>
         <div class="btns" id="ovBtns"></div>
       </div>
-      <div class="film" id="film" hidden><video id="filmV" playsinline preload="none" aria-label="Intro: Sophie relaxing in a sunny kitchen, then the title Sophie's Adventures"></video><button class="skip" id="filmSkip">Skip ▸</button></div>
+      <div class="film" id="film" hidden><video id="filmV" playsinline preload="none" aria-label="Intro: Sophie relaxing in a sunny kitchen, then the title Sophie's Adventures"></video><button class="snd" id="filmSound" hidden>♪ Sound on</button><button class="skip" id="filmSkip">Skip ▸</button></div>
       <div class="credits" id="credits" hidden>
         <div class="croll" id="croll">
           <h2>Sophie's Adventures</h2>
@@ -1272,26 +1284,37 @@ let bannerT=0;
 function banner(text,ms,col,sub){const el=$('banner');el.textContent=text;el.classList.toggle('intro',!!sub);if(sub){const m=document.createElement('span');m.className='mission';m.textContent=sub;el.append(m)}el.style.color=col||'#fff';el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(bannerT);bannerT=setTimeout(()=>el.hidden=true,ms)}
 const CONTROLS='← → run · Space or ↑ jump · Esc menu';
 const HOWTO=CONTROLS+' · M sound\n\nBounce on anyone\'s head: chickens, Frenchies, even the kids (they giggle).\nCatnip gives Sophie the zoomies: speed, big jumps, nothing can hurt her.\nSledding: hold → to zoom, ← to brake, jump the crevasses.\nFind all 5 heart charms for the true ending.';
-// the intro film: once per visit, after Start. Any key, click or Skip goes straight on; if the video
-// can't load (offline, slow connection) the game just carries on without it
+// the intro film opens the game: it fills the window, the title drops in, the picture darkens, and then the
+// welcome text and Start / Continue appear over it. Any key, Skip, or a click (once sound is on) jumps to that
+// point. If the browser won't play sound before a click, it plays muted with a "Sound on" button. If the video
+// can't load at all (offline, slow connection), the normal title screen shows instead.
 let filmSeen=false;
 function playIntro(next){
-  if(filmSeen){next();return}filmSeen=true;
-  const box=$('film'),v=$('filmV');let done=false,stall=0;
-  const end=()=>{if(done)return;done=true;clearTimeout(stall);v.pause();box.hidden=true;
-    removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',vis);next()};
-  const key=e=>{if(e.code==='KeyM'){setTimeout(()=>{v.muted=muted});return}e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)end()};
+  new Image().src='intro-end.jpg?v=3';   // the film's dark last frame, shown behind the welcome text
+  const box=$('film'),v=$('filmV'),snd=$('filmSound'),skip=$('filmSkip');let done=false,stall=0;
+  const off=()=>{done=true;clearTimeout(stall);removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',vis);box.onclick=null;skip.hidden=snd.hidden=true};
+  const finish=()=>{if(done)return;off();
+    v.pause();
+    $('screen').classList.add('filmtitle');next()};
+  const fail=()=>{if(done)return;off();box.hidden=true;next()};
+  const key=e=>{if(e.code==='KeyM'){setTimeout(()=>{v.muted=muted;snd.hidden=true});return}
+    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)finish()};
   const vis=()=>{if(document.hidden)v.pause();else if(!done)v.play().catch(()=>{})};
+  const soundOn=()=>{v.muted=false;snd.hidden=true;audioOn()};
+  box.onclick=e=>{if(e.target===snd||(v.muted&&!muted)){soundOn();return}finish()};
   $('ov').hidden=true;music(null);
-  v.muted=muted;v.onended=end;v.onerror=end;box.onclick=end;
-  if(!v.src)v.src='intro.mp4';
-  box.hidden=false;addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
-  const p=v.play();if(p&&p.catch)p.catch(()=>end());
-  stall=setTimeout(()=>{if(!done&&v.currentTime===0)end()},5000);
+  v.onended=finish;v.onerror=fail;v.src='intro.mp4?v=3';
+  box.hidden=false;skip.hidden=false;addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
+  v.muted=muted;
+  v.play().catch(()=>{if(done)return;v.muted=true;if(!muted)snd.hidden=false;v.play().catch(fail)});
+  stall=setTimeout(()=>{if(!done&&v.currentTime===0)fail()},6000);
 }
-function title(){music('map');setView(240,144);state='title';$('screen').classList.add('ontitle');
-  show("Sophie's Adventures","Sophie wants to be left alone in the sun, but her house is never quiet. Help her escape the chickens, the Frenchies and the kids!\n\n"+CONTROLS,
-    [[hasProgress()?'Continue':'Start',()=>{track('play');playIntro(goMap)}]]);}
+// leaving the film's title screen for the map
+function leaveFilm(){$('film').hidden=true;$('screen').classList.remove('filmtitle');$('filmV').removeAttribute('src');$('filmV').load()}
+function title(){setView(240,144);state='title';$('screen').classList.add('ontitle');
+  const welcome=()=>{music('map');show("Sophie's Adventures","Sophie wants to be left alone in the sun, but her house is never quiet. Help her escape the chickens, the Frenchies and the kids!\n\n"+CONTROLS,
+    [[hasProgress()?'Continue':'Start',()=>{track('play');leaveFilm();goMap()}]])};
+  if(!filmSeen){filmSeen=true;playIntro(welcome)}else welcome();}
 // progress lives in this browser; New game wipes it so every world is locked again
 const SAVE_KEYS=['sophie-node','sophie-cleared','sophie-secret','sophie-unlocked','sophie-charms','sophie-time','sophie-fish'];
 // total time spent playing since New game (counted in frames, 60 a second) and the best fish count in each world
@@ -1548,7 +1571,8 @@ $('mute').addEventListener('click',()=>{audioOn();setMute(!muted)});setMute(mute
 /* ---------- loop ---------- */
 reset(0);title();
 let last=performance.now(),acc=0;
-function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60}draw();requestAnimationFrame(loop)}
+const amb=document.getElementById('amb').getContext('2d');let ambN=0;
+function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60}draw();if(ambN++%4===0)amb.drawImage(cv,0,0,80,48);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
 </script>
