@@ -67,13 +67,22 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 .film{position:fixed;inset:0;z-index:7;background:#2b2440;cursor:pointer}
 .film[hidden]{display:none}
 .film video{display:block;width:100%;height:100%;object-fit:cover}
-.film .skip,.film .snd{position:absolute;right:32px;bottom:32px;font-size:clamp(12px,1.6vw,18px);padding:8px 16px;min-height:36px}
-.film .snd{right:auto;left:32px}
-.film button[hidden]{display:none}
+/* Sound and Skip sit together in one corner */
+.film .ctl{position:absolute;right:32px;bottom:32px;display:flex;gap:12px}
+.film .ctl[hidden],.film .gate[hidden]{display:none}
+.film .ctl button{font-size:clamp(12px,1.6vw,18px);padding:8px 16px;min-height:36px}
+.film .ctl #filmSound{background:#fffffff0}
+/* waiting for the first click: the film's first frame, dimmed, with one clear instruction */
+.film .gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#2b244099;color:#fff;text-align:center}
+.film .gate b{font:700 clamp(24px,4vw,44px)/1.1 "Pixelify Sans",monospace;text-shadow:1px 0 0 #2b2440,-1px 0 0 #2b2440,0 1px 0 #2b2440,0 -1px 0 #2b2440,3px 3px 0 #2b2440;animation:gate 1.6s ease-in-out infinite}
+.film .gate span{font-weight:700;font-size:clamp(14px,1.6vw,20px);text-shadow:2px 2px 0 #2b2440}
+@keyframes gate{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.film .gate b{animation:none}}
+.film video{object-position:center}
 /* after the film: its last frame stays behind the welcome text, which drops its own dimming and headline (the film shows the title) */
 .screen.filmtitle .overlay{z-index:8;background:none;padding-top:20%}
 .screen.filmtitle #ovT{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.screen.filmtitle .film{cursor:default;background:#2b2440 url(intro-end.jpg?v=3) center/cover no-repeat}
+.screen.filmtitle .film{cursor:default;background:#2b2440 url(intro-end.jpg?v=4) center/cover no-repeat}
 .screen.filmtitle .film video{visibility:hidden}
 .croll{position:absolute;left:0;right:0;top:100%;padding:0 24px;animation:roll 32s linear forwards}
 @keyframes roll{to{transform:translateY(calc(-100% - 50cqh))}}
@@ -147,7 +156,7 @@ a{color:inherit}
         <p id="ovP"></p>
         <div class="btns" id="ovBtns"></div>
       </div>
-      <div class="film" id="film" hidden><video id="filmV" playsinline preload="none" aria-label="Intro: Sophie relaxing in a sunny kitchen, then the title Sophie's Adventures"></video><button class="snd" id="filmSound" hidden>♪ Sound on</button><button class="skip" id="filmSkip">Skip ▸</button></div>
+      <div class="film" id="film" hidden><video id="filmV" playsinline preload="none" poster="intro-start.jpg?v=4" aria-label="Intro: Sophie relaxing in a sunny kitchen, then the title Sophie's Adventures"></video><div class="gate" id="filmGate" hidden><b>Click anywhere to start</b><span>or press any key</span></div><div class="ctl" id="filmCtl" hidden><button id="filmSound" aria-pressed="true">♪ Sound: on</button><button id="filmSkip">Skip ▸</button></div></div>
       <div class="credits" id="credits" hidden>
         <div class="croll" id="croll">
           <h2>Sophie's Adventures</h2>
@@ -1286,32 +1295,41 @@ function banner(text,ms,col,sub){const el=$('banner');el.textContent=text;el.cla
 const CONTROLS='← → run · Space or ↑ jump · Esc menu';
 const HOWTO=CONTROLS+' · M sound\n\nBounce on anyone\'s head: chickens, Frenchies, even the kids (they giggle).\nCatnip gives Sophie the zoomies: speed, big jumps, nothing can hurt her.\nSledding: hold → to zoom, ← to brake, jump the crevasses.\nFind all 5 heart charms for the true ending.';
 // the intro film opens the game: it fills the window, the title drops in, the picture darkens, and then the
-// welcome text and Start / Continue appear over it. Any key, Skip, or a click (once sound is on) jumps to that
-// point. If the browser won't play sound before a click, it plays muted with a "Sound on" button. If the video
-// can't load at all (offline, slow connection), the normal title screen shows instead.
+// welcome text and Start / Continue appear over it. It plays with sound on (the Sound button turns it off, and
+// that choice is the game's own mute). Browsers only allow sound after a click or key press, so when the page
+// can't start it with sound, it waits on its first frame with "Click anywhere to start". Skip or any key jumps to
+// the welcome text. If the video can't load at all (offline, slow connection), the normal title screen shows.
 let filmSeen=false;
 function playIntro(next){
-  new Image().src='intro-end.jpg?v=3';   // the film's dark last frame, shown behind the welcome text
-  const box=$('film'),v=$('filmV'),snd=$('filmSound'),skip=$('filmSkip');let done=false,stall=0;
-  const off=()=>{done=true;clearTimeout(stall);removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',vis);box.onclick=null;skip.hidden=snd.hidden=true};
-  const finish=()=>{if(done)return;off();
-    v.pause();
-    $('screen').classList.add('filmtitle');next()};
+  new Image().src='intro-end.jpg?v=4';   // the film's dark last frame, shown behind the welcome text
+  const box=$('film'),v=$('filmV'),snd=$('filmSound'),skip=$('filmSkip'),gate=$('filmGate');
+  let done=false,started=false,stall=0;
+  const label=()=>{snd.textContent=muted?'♪ Sound: off':'♪ Sound: on';snd.setAttribute('aria-pressed',String(!muted))};
+  const off=()=>{done=true;clearTimeout(stall);removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',vis);
+    box.onclick=snd.onclick=skip.onclick=null;$('filmCtl').hidden=true;gate.hidden=true};
+  const finish=()=>{if(done)return;off();v.pause();$('screen').classList.add('filmtitle');next()};
   const fail=()=>{if(done)return;off();box.hidden=true;next()};
-  const key=e=>{if(e.code==='KeyM'){setTimeout(()=>{v.muted=muted;snd.hidden=true});return}
-    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)finish()};
-  const vis=()=>{if(document.hidden)v.pause();else if(!done)v.play().catch(()=>{})};
-  const soundOn=()=>{v.muted=false;snd.hidden=true;audioOn()};
-  box.onclick=e=>{if(e.target===snd||(v.muted&&!muted)){soundOn();return}finish()};
-  $('ov').hidden=true;music(null);
-  v.onended=finish;v.onerror=fail;v.src='intro.mp4?v=3';
-  box.hidden=false;skip.hidden=false;addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
-  v.muted=muted;
-  v.play().catch(()=>{if(done)return;v.muted=true;if(!muted)snd.hidden=false;v.play().catch(fail)});
-  stall=setTimeout(()=>{if(!done&&v.currentTime===0)fail()},6000);
+  const begin=()=>{started=true;gate.hidden=true;$('filmCtl').hidden=false;
+    stall=setTimeout(()=>{if(!done&&v.currentTime===0)fail()},6000)};
+  const tryPlay=fromClick=>{v.muted=muted;
+    v.play().then(begin).catch(err=>{if(done)return;
+      if(err&&err.name==='NotAllowedError'&&!fromClick){gate.hidden=false;return}   // needs a click first
+      fail()})};
+  const key=e=>{if(e.code==='KeyM'){setTimeout(()=>{v.muted=muted;label()});return}
+    e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+    if(!started){audioOn();tryPlay(true)}else finish()};
+  const vis=()=>{if(!started)return;if(document.hidden)v.pause();else if(!done)v.play().catch(()=>{})};
+  box.onclick=()=>{if(!started){audioOn();tryPlay(true)}};
+  snd.onclick=e=>{e.stopPropagation();audioOn();setMute(!muted);v.muted=muted;label()};
+  skip.onclick=e=>{e.stopPropagation();finish()};
+  $('ov').hidden=true;music(null);label();
+  v.onended=finish;v.onerror=fail;v.src='intro.mp4?v=4';
+  box.hidden=false;$('filmCtl').hidden=true;gate.hidden=true;
+  addEventListener('keydown',key,true);document.addEventListener('visibilitychange',vis);
+  tryPlay(false);
 }
 // leaving the film's title screen for the map
-function leaveFilm(){$('film').hidden=true;$('screen').classList.remove('filmtitle');$('filmV').removeAttribute('src');$('filmV').load()}
+function leaveFilm(){$('film').hidden=true;$('screen').classList.remove('filmtitle');$('filmV').removeAttribute('src');$('filmV').removeAttribute('poster');$('filmV').load()}
 function title(){setView(240,144);state='title';$('screen').classList.add('ontitle');
   const welcome=()=>{music('map');show("Sophie's Adventures","Sophie wants to be left alone in the sun, but her house is never quiet. Help her escape the chickens, the Frenchies and the kids!\n\n"+CONTROLS,
     [[hasProgress()?'Continue':'Start',()=>{track('play');leaveFilm();goMap()}]])};
