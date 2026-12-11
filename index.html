@@ -124,6 +124,8 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 .banner[hidden]{display:none}
 /* a world's intro uses the same look as the win screens: the screen dims, white text with a dark drop shadow */
 .banner.intro::before{content:'';position:absolute;inset:-200vmax;background:#2b244088;z-index:-1}
+/* world intros sit in the middle of the screen; quick pop-ups (Ouch!, BOP!) stay higher up, clear of Sophie */
+.banner.intro{top:50%}
 .screen:has(.banner.intro:not([hidden])) .tip{display:none}
 .banner .mission{display:block;margin:12px auto 0;max-width:30em;font:700 clamp(14px,1.6vw,20px)/1.4 Nunito,system-ui,sans-serif;color:#fff;text-shadow:2px 2px 0 #2b2440}@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){.banner{animation:none}}
