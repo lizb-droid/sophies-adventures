@@ -98,7 +98,17 @@ kbd{font:700 13px "Pixelify Sans",monospace;background:var(--bg);color:var(--ink
 .cback{position:absolute;right:24px;bottom:24px;font-size:clamp(12px,1.6vw,18px);padding:8px 14px;min-height:36px}
 @media (prefers-reduced-motion:reduce){.croll{animation:none;top:0;position:relative;padding-top:24px}.credits{overflow:auto}}
 /* made for computers: on phones and tablets (touch only, no mouse) the game makes way for a friendly note */
-@media (hover:none) and (pointer:coarse){main{display:none}.device{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:32px;text-align:center;color:#fff}}
+/* phones and tablets: play sideways with on-screen controls; upright, ask to turn the phone */
+@media (hover:none) and (pointer:coarse){body{touch-action:manipulation;-webkit-user-select:none;user-select:none}.case{width:min(calc(100vw - 16px),calc((100vh - 16px)*5/3));width:min(calc(100vw - 16px),calc((100dvh - 16px)*5/3))}}
+@media (hover:none) and (pointer:coarse) and (orientation:portrait){main{display:none}.device{display:flex;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:32px;text-align:center;color:#fff}}
+/* on-screen controls: arrows bottom-left, a big Jump bottom-right; only while playing or on the map */
+.touch{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px 16px;pointer-events:none;z-index:20}
+.touch[hidden]{display:none}
+.touch .tpad{display:flex;gap:12px}
+.tbtn{pointer-events:auto;touch-action:none;-webkit-touch-callout:none;width:64px;height:64px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#ffffffcc;border:3px solid #2b2440;box-shadow:3px 3px 0 #2b2440;color:#2b2440}
+.tbtn svg{width:24px;height:24px;fill:#2b2440}
+.tbtn.on{background:var(--accent);transform:translate(2px,2px);box-shadow:1px 1px 0 #2b2440}
+.tbtn.tjump{width:88px;height:88px;border-radius:50%;background:#ff7aa8e6;font:700 18px/1 "Pixelify Sans",monospace}
 .device h1{font:700 clamp(28px,8vw,44px)/1.1 "Pixelify Sans",monospace;margin:0 0 12px;text-shadow:3px 3px 0 #000}
 .device p{margin:0 auto;max-width:28em;font:700 17px/1.5 Nunito,system-ui,sans-serif;color:#e9e1f7}
 .device img{width:96px;height:96px;image-rendering:pixelated;margin:0 auto 16px;display:block}
@@ -142,7 +152,7 @@ a{color:inherit}
 </head>
 <body>
 <canvas id="amb" width="80" height="48" aria-hidden="true"></canvas>
-<div class="device"><div><img src="icons/icon-192.png" alt=""><h1>Sophie's Adventures</h1><p>Sophie's Adventures is made for computers. Open this link on a laptop or desktop to play with your keyboard.</p></div></div>
+<div class="device"><div><img src="icons/icon-192.png" alt=""><h1>Sophie's Adventures</h1><p>Turn your phone sideways to play.</p></div></div>
 <main>
   <p id="sub" hidden></p>
 
@@ -192,6 +202,7 @@ a{color:inherit}
     </div>
   </div>
 
+  <div class="touch" id="touch" hidden><div class="tpad"><button class="tbtn" data-k="left" aria-label="Run left"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1 2 5l5 4z"/></svg></button><button class="tbtn" data-k="right" aria-label="Run right"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l5 4-5 4z"/></svg></button></div><button class="tbtn tjump" data-k="jump" aria-label="Jump">JUMP</button></div>
 </main>
 
 <script>
@@ -1307,8 +1318,10 @@ function start(i){$('screen').classList.remove('ontitle');reset(i);music(trackFo
   if(L.boss){state='intro';show('Boss battle!',"Jump on the Frenchie's head 3 times. When you see the yellow arrow, he can be bopped. When he gets the ZOOMIES, stay away until he calms down. And dodge the tennis balls!",[["Let's go!",()=>{state='play';$('ov').hidden=true;cv.focus();banner('GO!',800,'#5fe0b0')}]])}}
 let bannerT=0;
 function banner(text,ms,col,sub){const el=$('banner');el.textContent=text;el.classList.toggle('intro',!!sub);if(sub){const m=document.createElement('span');m.className='mission';m.textContent=sub;el.append(m)}el.style.color=col||'#fff';el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(bannerT);bannerT=setTimeout(()=>el.hidden=true,ms)}
-const CONTROLS='← → run · Space or ↑ jump · Esc menu';
-const HOWTO=CONTROLS+' · M sound\n\nBounce on anyone\'s head: chickens, Frenchies, even the kids (they giggle).\nCatnip gives Sophie the zoomies: speed, big jumps, nothing can hurt her.\nSledding: hold → to zoom, ← to brake, jump the crevasses.\nFind all 5 heart charms for the true ending.';
+// phones and tablets get on-screen buttons instead of keys
+const TOUCH=matchMedia('(hover:none) and (pointer:coarse)').matches;
+const CONTROLS=TOUCH?'Use the arrow buttons to run and JUMP to jump. Menu is at the top right.':'← → run · Space or ↑ jump · Esc menu';
+const HOWTO=CONTROLS+(TOUCH?'':' · M sound')+'\n\nBounce on anyone\'s head: chickens, Frenchies, even the kids (they giggle).\nCatnip gives Sophie the zoomies: speed, big jumps, nothing can hurt her.\nSledding: hold → to zoom, ← to brake, jump the crevasses.\nFind all 5 heart charms for the true ending.';
 // the intro film opens the game: it fills the window, the title drops in, the picture darkens, and then the
 // welcome text and Start / Continue appear over it. It plays with sound on (the Sound button turns it off, and
 // that choice is the game's own mute). Browsers only allow sound after a click or key press, so when the page
@@ -1316,7 +1329,8 @@ const HOWTO=CONTROLS+' · M sound\n\nBounce on anyone\'s head: chickens, Frenchi
 // the welcome text. If the video can't load at all (offline, slow connection), the normal title screen shows.
 let filmSeen=false;
 function playIntro(next){
-  new Image().src='intro-end.jpg?v=5';   // the film's dark last frame, shown behind the welcome text
+  new Image().src='intro-end.jpg?v=5';
+  if(TOUCH){const g=$('filmGate');g.querySelector('b').textContent='Tap anywhere to start';g.querySelector('span').hidden=true}   // the film's dark last frame, shown behind the welcome text
   const box=$('film'),v=$('filmV'),snd=$('filmSound'),skip=$('filmSkip'),gate=$('filmGate');
   let done=false,started=false,stall=0;
   const label=()=>{snd.textContent=muted?'♪ Sound: off':'♪ Sound: on';snd.setAttribute('aria-pressed',String(!muted))};
@@ -1600,8 +1614,15 @@ $('mute').addEventListener('click',()=>{audioOn();setMute(!muted)});setMute(mute
 /* ---------- loop ---------- */
 reset(0);title();
 let last=performance.now(),acc=0;
+// touch controls: each button presses its key while held (left, right, jump)
+if(TOUCH)document.querySelectorAll('.tbtn').forEach(b=>{const k=b.dataset.k;
+  const down=e=>{e.preventDefault();audioOn();try{b.setPointerCapture(e.pointerId)}catch(_){ }if(!b.classList.contains('on')){b.classList.add('on');press(k,true)}};
+  const up=e=>{if(b.classList.contains('on')){b.classList.remove('on');press(k,false)}};
+  b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));b.addEventListener('contextmenu',e=>e.preventDefault())});
+function touchUI(){if(!TOUCH)return;const show=(state==='play'||state==='map')&&$('ov').hidden&&$('film').hidden&&$('menu').hidden&&$('credits').hidden;
+  if($('touch').hidden!==!show){$('touch').hidden=!show;if(!show)document.querySelectorAll('.tbtn.on').forEach(b=>{b.classList.remove('on');press(b.dataset.k,false)})}}
 const amb=document.getElementById('amb').getContext('2d');let ambN=0;
-function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60}draw();if(ambN++%4===0)amb.drawImage(cv,0,0,80,48);requestAnimationFrame(loop)}
+function loop(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60}draw();if(ambN++%4===0)amb.drawImage(cv,0,0,80,48);touchUI();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
 </script>

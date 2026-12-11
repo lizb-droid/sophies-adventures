@@ -4,7 +4,7 @@
 
 ![Sophie running through the Garden](docs/gameplay.gif)
 
-**▶ [Play it here](https://sophies-adventures.vercel.app/)** · made for laptops and desktops (keyboard)
+**▶ [Play it here](https://sophies-adventures.vercel.app/)** · plays on laptops and desktops (keyboard) and on phones and tablets turned sideways (touch)
 
 ---
 
