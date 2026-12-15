@@ -815,8 +815,11 @@ function sledUpdate(){
   const dir=(keys.right?1:0)-(keys.left?1:0);
   P.max=P.nip>0?5.2:4.4;
   sledPhys(P,dir>0?(P.nip>0?5:3.8):dir<0?1.2:2.4);
+  // a short grace period: jump still works for 8 frames after the sled leaves the snow, so pressing
+  // jump as the sled reaches a crevasse edge (or just past it) counts, like the other levels' jumps
+  if(P.on)P.coy=8;else if(P.coy>0)P.coy--;
   if(P.buf>0)P.buf--;
-  if(P.buf>0&&P.on){P.on=false;P.vy=P.nip>0?-6.2:-5.4;P.buf=0;S.jump();puff(P.x-6,P.y,5,['#ffffff'],1)}
+  if(P.buf>0&&(P.on||P.coy>0)){P.on=false;P.coy=0;P.vy=P.nip>0?-6.2:-5.4;P.buf=0;S.jump();puff(P.x-6,P.y,5,['#ffffff'],1)}
   if(P.landed>0){P.landed--;if(P.landed===7)puff(P.x,P.y,6,['#ffffff','#dfeefe'],1.2)}
   {const c=CREVS.find(([a,b])=>P.x>a&&P.x<b);if(c&&P.y>hill(P.x)+10&&state==='play'&&!P.fall){P.fall=1;P.fc=c;P.on=false;sfx([[700,.5,160]],'triangle',.06);puff(P.x,hill(P.x),10,['#ffffff','#dfeefe'],1.4)}}
   if(P.inv>0)P.inv--;
