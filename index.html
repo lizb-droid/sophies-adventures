@@ -1388,19 +1388,22 @@ let playFrames=0;try{playFrames=+localStorage.getItem('sophie-time')||0}catch(e)
 function saveTime(){try{localStorage.setItem('sophie-time',String(playFrames))}catch(e){}}
 function bestFish(){try{return JSON.parse(localStorage.getItem('sophie-fish')||'{}')}catch(e){return{}}}
 const fmtTime=f=>{const t=Math.round(f/60),h=t/3600|0,m=(t/60|0)%60,sec=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(sec).padStart(2,'0')};
-// the local leaderboard (this browser only, for now): top 10 by score, then by time
+// the leaderboard ranks finished runs (all 5 charms) by time, fastest first; a tie on the clock
+// (same whole second) goes to whoever collected more treats. `score` holds the treat count
+const byRank=(a,c)=>Math.round(a.frames/60)-Math.round(c.frames/60)||c.score-a.score;
+// the local leaderboard (this browser only): top 10
 function board(){try{return JSON.parse(localStorage.getItem('sophie-board')||'[]')}catch(e){return[]}}
 // a short list of words that won't go on the public board (checked without spaces or symbols)
 const RUDE=['fuck','shit','bitch','cunt','pussy','asshole','bastard','slut','whore','nigg','retard','penis','vagina','porn','nazi','hitler'];
 const rudeName=n=>{const t=n.toLowerCase().replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[4@]/g,'a').replace(/[5$]/g,'s').replace(/[^a-z]/g,'');return RUDE.some(w=>t.includes(w))};
-function finale(){saveTime();const fish=Object.values(bestFish()).reduce((a,b)=>a+(+b||0),0),nC=charmsFound().length,score=fish*10+nC*100;
-  show('The rainbow charm!',`Score ${score.toLocaleString()}\nTime ${fmtTime(playFrames)}\n\nFish ${fish} × 10 + ${nC} heart charms × 100`,[['Save my score',()=>{}],['Not now',()=>{$('ov').hidden=true;showCredits(()=>goMap(true))}]]);
-  $('ovP').textContent+=`\n\nAdd your name to the leaderboard. Everyone who plays will see your name, score and time.`;
+function finale(){saveTime();const fish=Object.values(bestFish()).reduce((a,b)=>a+(+b||0),0),score=fish;
+  show('The rainbow charm!',`Time ${fmtTime(playFrames)}\nTreats ${fish}\n\nThe fastest time wins. If two times match, more treats wins.`,[['Save my score',()=>{}],['Not now',()=>{$('ov').hidden=true;showCredits(()=>goMap(true))}]]);
+  $('ovP').textContent+=`\n\nAdd your name to the leaderboard. Everyone who plays will see your name, time and treats.`;
   const box=$('ovBtns'),inp=document.createElement('input'),err=document.createElement('span');inp.className='namein';inp.maxLength=12;inp.placeholder='Your name';inp.setAttribute('aria-label','Your name');err.className='err';err.hidden=true;
   box.prepend(inp);box.append(err);inp.focus();
   const save=()=>{const name=inp.value.trim();if(!name){err.textContent='Type your name first';err.hidden=false;inp.focus();return}
     if(rudeName(name)){err.textContent='Please pick a friendlier name';err.hidden=false;inp.focus();return}
-    const entry={name,score,frames:playFrames,date:Date.now()},b=board();b.push(entry);b.sort((a,c)=>c.score-a.score||a.frames-c.frames);const top=b.slice(0,10);
+    const entry={name,score,frames:playFrames,date:Date.now()},b=board();b.push(entry);b.sort(byRank);const top=b.slice(0,10);
     try{localStorage.setItem('sophie-board',JSON.stringify(top))}catch(e){}
     const btn=box.querySelector('button');btn.disabled=true;btn.textContent='Saving…';
     submitShared(entry).then(ok=>showBoard(top.indexOf(entry),()=>{$('ov').hidden=true;showCredits(()=>goMap(true))},ok?'':'Saved on this device (the shared board could not be reached)'))};
@@ -1415,7 +1418,8 @@ const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new E
 const SB={url:'https://bdffjhnqfssuqdtsihvm.supabase.co',key:'sb_publishable_3MZbud1uRJivB4KNJ86Dbw_q9291fKx'};
 const sbOn=()=>!!(SB.url&&SB.key);
 async function sbFetch(path,opt){opt=opt||{};const r=await within(fetch(SB.url.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json',...(opt.headers||{})}}),10000);if(!r.ok)throw new Error('HTTP '+r.status);return r}
-async function sbRows(){const r=await sbFetch('scores?select=name,score,frames&order=score.desc,frames.asc&limit=200'),rows=await r.json(),seen=new Set(),out=[];
+async function sbRows(){const r=await sbFetch('scores?select=name,score,frames&order=frames.asc,score.desc&limit=200'),rows=await r.json(),seen=new Set(),out=[];
+  rows.sort(byRank);
   for(const x of rows){const k=String(x.name||'').trim().toLowerCase();if(!k||seen.has(k))continue;seen.add(k);out.push({name:String(x.name).slice(0,12),score:+x.score||0,frames:+x.frames||0})}return out.slice(0,10)}
 // play stats: just counts (a play, a finish, all five charms); no names or personal data
 function track(kind){if(!sbOn())return;try{sbFetch('events',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({kind})}).catch(()=>{})}catch(e){}}
@@ -1423,14 +1427,14 @@ let lastSaved=null;
 async function submitShared(e){lastSaved=e;if(sbOn()){try{await sbFetch('scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name:e.name,score:e.score,frames:Math.max(3600,e.frames)})});return true}catch(err){}}
   const [db,user]=await sharedStore();if(!db||!user)return false;
   try{const id=await user.id(),ref=db.doc('scores/'+id),snap=await within(ref.get(),10000),old=snap.exists?snap.data():null;
-    if(!old||e.score>old.score||(e.score===old.score&&e.frames<old.frames))await within(ref.set({name:e.name,score:e.score,frames:e.frames,at:Date.now()}),10000);return true}catch(err){return false}}
+    if(!old||byRank(e,old)<0)await within(ref.set({name:e.name,score:e.score,frames:e.frames,at:Date.now()}),10000);return true}catch(err){return false}}
 async function sharedRows(){if(sbOn()){try{return{rows:await sbRows(),byName:true}}catch(err){}}
   const [db,user]=await sharedStore();if(!db||!user)return null;
   try{const id=await user.id(),snap=await within(db.collection('scores').get(),10000);
-    return {me:id,rows:snap.docs.map(d=>{const x=d.data()||{};return{id:d.id,name:String(x.name||'Someone').slice(0,12),score:+x.score||0,frames:+x.frames||0}}).sort((a,c)=>c.score-a.score||a.frames-c.frames).slice(0,10)}}catch(err){return null}}
+    return {me:id,rows:snap.docs.map(d=>{const x=d.data()||{};return{id:d.id,name:String(x.name||'Someone').slice(0,12),score:+x.score||0,frames:+x.frames||0}}).sort(byRank).slice(0,10)}}catch(err){return null}}
 function showBoard(hi,back,note){show('Leaderboard','',[['Back',back]]);const p=$('ovP'),t=document.createElement('span'),n=document.createElement('span');t.className='board';n.className='boardnote';
   const row=(cells,cls)=>{const r=document.createElement('span');r.className='r '+(cls||'');cells.forEach(c=>{const x=document.createElement('span');x.textContent=c;r.append(x)});t.append(r)};
-  const fill=(list,isMe,msg)=>{t.textContent='';row(['#','Name','Score','Time'],'h');if(!list.length)row(['','No scores yet','','']);list.forEach((e,i)=>row([String(i+1),e.name,e.score.toLocaleString(),fmtTime(e.frames)],isMe(e,i)?'hi':''));n.textContent=msg;n.hidden=!msg};
+  const fill=(list,isMe,msg)=>{t.textContent='';row(['#','Name','Time','Treats'],'h');if(!list.length)row(['','No scores yet','','']);list.forEach((e,i)=>row([String(i+1),e.name,fmtTime(e.frames),e.score.toLocaleString()],isMe(e,i)?'hi':''));n.textContent=msg;n.hidden=!msg};
   n.textContent='Loading scores…';p.append(t,document.createElement('br'),n);
   sharedRows().then(sh=>{if(!$('ov').hidden&&$('ovT').textContent==='Leaderboard'){
     if(sh)fill(sh.rows,sh.byName?(e=>!!lastSaved&&e.name.toLowerCase()===lastSaved.name.toLowerCase()):(e=>e.id===sh.me),note||'');

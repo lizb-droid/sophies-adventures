@@ -5,7 +5,7 @@
 create table if not exists public.scores (
   id         bigint generated always as identity primary key,
   name       text        not null check (char_length(btrim(name)) between 1 and 12),
-  score      integer     not null check (score between 0 and 4000),   -- the highest possible score is 3,640
+  score      integer     not null check (score between 0 and 4000),   -- treats collected; the board ranks by time, then treats
   frames     integer     not null check (frames between 3600 and 5184000), -- play time in 1/60 s: 1 minute to 24 hours
   created_at timestamptz not null default now()
 );
